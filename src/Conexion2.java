@@ -32,11 +32,10 @@ public class Conexion2 {
     Connection con;
 
     //-------------------------------------------------------------------------------
-    public int conectar(String servidor, String base, String usuario, String clave) {
+    public int conectar(String servidor, String puerto, String base, String usuario, String clave) {
         try {
-            String url = "jdbc:mysql://" + servidor + ":3306/" + base + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+            String url = "jdbc:mysql://" + servidor + ":" + puerto + "/" + base + "?useSSL=false&serverTimezone=UTC";
             Class.forName("com.mysql.jdbc.Driver").newInstance();
-            //Class.forName("com.mysql.cj.jdbc.Driver").newInstance();
             con = DriverManager.getConnection(url, usuario, clave);
             return 1;
         } catch (Exception e) {
@@ -59,7 +58,6 @@ public class Conexion2 {
     //--------------------------------------------------------------------------
     //-------- Ejecuta un procedimiento almacenado para insertar, actualizar o borrar
     //--------------------------------------------------------------------------
- 
     public Object[] ejecutarCRUD(String nombreSP, Object[] valores) {
 
         int totalParams = valores.length + 2;
