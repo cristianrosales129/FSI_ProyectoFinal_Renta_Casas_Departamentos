@@ -19,6 +19,9 @@ public class JFContratos extends javax.swing.JFrame {
      */
     public JFContratos() {
         initComponents();
+        txtID.setEditable(false);
+        tblContratos.setDefaultEditor(Object.class, null);
+        agregarEncabezado("Gestión de Contratos", "Sistema de Renta de Casas y Departamentos");
         setTitle("--CONTRATOS--");
         setLocationRelativeTo(null);
 
@@ -27,7 +30,7 @@ public class JFContratos extends javax.swing.JFrame {
             cargarTabla("");
         } else {
             JOptionPane.showMessageDialog(this, "SIN CONEXION A LA BASE DE DATOS");
-             System.exit(0);
+            System.exit(0);
         }
     }
 
@@ -77,6 +80,7 @@ public class JFContratos extends javax.swing.JFrame {
         btnInsertar = new javax.swing.JButton();
         btnActualizar = new javax.swing.JButton();
         btnLimpiar = new javax.swing.JButton();
+        btnEliminar = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -104,21 +108,41 @@ public class JFContratos extends javax.swing.JFrame {
 
         jToolBar2.setRollover(true);
 
+        btnBuscar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/Search.png"))); // NOI18N
         btnBuscar.setText("BUSCAR");
+        btnBuscar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnBuscar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnBuscar.addActionListener(this::btnBuscarActionPerformed);
         jToolBar2.add(btnBuscar);
 
+        btnInsertar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/add.png"))); // NOI18N
         btnInsertar.setText("INSERTAR");
+        btnInsertar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnInsertar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnInsertar.addActionListener(this::btnInsertarActionPerformed);
         jToolBar2.add(btnInsertar);
 
+        btnActualizar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/Edit.png"))); // NOI18N
         btnActualizar.setText("ACTUALIZAR");
+        btnActualizar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnActualizar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnActualizar.addActionListener(this::btnActualizarActionPerformed);
         jToolBar2.add(btnActualizar);
 
+        btnLimpiar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/Eraser.png"))); // NOI18N
         btnLimpiar.setText("LIMPIAR");
+        btnLimpiar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnLimpiar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
         jToolBar2.add(btnLimpiar);
+
+        btnEliminar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/Delete.png"))); // NOI18N
+        btnEliminar.setText("ELIMINAR");
+        btnEliminar.setFocusable(false);
+        btnEliminar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnEliminar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
+        jToolBar2.add(btnEliminar);
 
         jLabel1.setText("ID");
 
@@ -223,7 +247,7 @@ public class JFContratos extends javax.swing.JFrame {
                             .addGroup(layout.createSequentialGroup()
                                 .addContainerGap()
                                 .addComponent(jToolBar2, javax.swing.GroupLayout.PREFERRED_SIZE, 680, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 153, Short.MAX_VALUE))
+                        .addGap(0, 0, Short.MAX_VALUE))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING))
                 .addContainerGap())
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -250,14 +274,14 @@ public class JFContratos extends javax.swing.JFrame {
                     .addComponent(txtID, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 12, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(txtDeposito, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel6))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtRenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel7))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel7, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(txtRenta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(55, 55, 55))
                     .addGroup(layout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -379,6 +403,65 @@ public class JFContratos extends javax.swing.JFrame {
 
     }//GEN-LAST:event_txtBuscarKeyPressed
 
+    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+        if (txtID.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Selecciona un contrato de la tabla primero.");
+            return;
+        }
+
+        int confirmacion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Estás seguro de eliminar el contrato con ID " + txtID.getText() + "?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmacion == JOptionPane.YES_OPTION) {
+            Object[] valores = {Integer.parseInt(txtID.getText().trim())};
+            Object[] res = cx.ejecutarCRUD("sp_contrato_eliminar", valores);
+            JOptionPane.showMessageDialog(this, res[1].toString());
+            if ((int) res[0] == 1) {
+                cargarTabla("");
+                limpiarCampos();
+            }
+        }
+    }//GEN-LAST:event_btnEliminarActionPerformed
+    private void agregarEncabezado(String titulo, String subtitulo) {
+        java.awt.Container viejoContenido = getContentPane();
+        javax.swing.JPanel contenedorPrincipal = new javax.swing.JPanel(new java.awt.BorderLayout());
+
+        javax.swing.JPanel pnlHeader = new javax.swing.JPanel();
+        pnlHeader.setBackground(new java.awt.Color(0, 51, 102));
+        pnlHeader.setPreferredSize(new java.awt.Dimension(0, 80));
+        pnlHeader.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 20, 15));
+
+        javax.swing.JLabel lblIcono = new javax.swing.JLabel();
+        lblIcono.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/New.png"))); // <-- Pon aquí la ruta exacta de tu ícono rojo
+
+        javax.swing.JPanel pnlTextos = new javax.swing.JPanel();
+        pnlTextos.setOpaque(false);
+        pnlTextos.setLayout(new javax.swing.BoxLayout(pnlTextos, javax.swing.BoxLayout.Y_AXIS));
+
+        javax.swing.JLabel lblTitulo = new javax.swing.JLabel(titulo);
+        lblTitulo.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22));
+        lblTitulo.setForeground(java.awt.Color.WHITE);
+
+        javax.swing.JLabel lblSub = new javax.swing.JLabel(subtitulo);
+        lblSub.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        lblSub.setForeground(java.awt.Color.WHITE);
+
+        pnlTextos.add(lblTitulo);
+        pnlTextos.add(lblSub);
+        pnlHeader.add(lblIcono);
+        pnlHeader.add(pnlTextos);
+
+        contenedorPrincipal.add(pnlHeader, java.awt.BorderLayout.NORTH);
+        contenedorPrincipal.add(viejoContenido, java.awt.BorderLayout.CENTER);
+        setContentPane(contenedorPrincipal);
+        pack();
+    }
+
     /**
      * @param args the command line arguments
      */
@@ -388,16 +471,8 @@ public class JFContratos extends javax.swing.JFrame {
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
+
+        com.formdev.flatlaf.FlatDarkLaf.setup();
         //</editor-fold>
 
         /* Create and display the form */
@@ -407,6 +482,7 @@ public class JFContratos extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnActualizar;
     private javax.swing.JButton btnBuscar;
+    private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnInsertar;
     private javax.swing.JButton btnLimpiar;
     private javax.swing.JComboBox<String> cbEstado;
