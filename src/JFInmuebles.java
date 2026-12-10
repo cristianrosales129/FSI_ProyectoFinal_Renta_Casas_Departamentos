@@ -118,9 +118,9 @@ public class JFInmuebles extends javax.swing.JFrame {
         getContentPane().add(JTCartel);
         JTCartel.setBounds(30, 180, 190, 260);
         getContentPane().add(TClave);
-        TClave.setBounds(120, 70, 100, 26);
+        TClave.setBounds(120, 70, 170, 26);
         getContentPane().add(TTitulo);
-        TTitulo.setBounds(120, 100, 100, 26);
+        TTitulo.setBounds(120, 100, 170, 26);
 
         jLabel5.setBackground(new java.awt.Color(255, 255, 255));
         jLabel5.setForeground(new java.awt.Color(255, 255, 255));
@@ -303,24 +303,14 @@ public class JFInmuebles extends javax.swing.JFrame {
      */
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
+        com.formdev.flatlaf.FlatDarkLaf.setup();
+    } catch (Exception ex) {
+        logger.log(java.util.logging.Level.SEVERE, null, ex);
+    }
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new JFInmuebles().setVisible(true));
+    /* Create and display the form */
+    java.awt.EventQueue.invokeLater(() -> new JFInmuebles().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

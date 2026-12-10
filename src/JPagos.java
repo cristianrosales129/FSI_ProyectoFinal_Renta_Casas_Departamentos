@@ -23,6 +23,8 @@ public class JPagos extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         txtID.setEditable(true);
         tbPagos.setDefaultEditor(Object.class, null);
+      setSize(750, 500);
+        setLocationRelativeTo(null);
 
         if (cx.conectar("127.0.0.1", "3306", "renta_casas_departamentos", "root", "") == 1) {
             cx.seleccionar("SELECT id_contrato FROM contratos ORDER BY id_contrato", cbContrato);
@@ -242,7 +244,7 @@ public class JPagos extends javax.swing.JFrame {
 
         jLabel6.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/abstract_pattern_design_background_2007.jpg"))); // NOI18N
         jLabel6.setText("jLabel6");
-        getContentPane().add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
+        getContentPane().add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 3850, 4780));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents

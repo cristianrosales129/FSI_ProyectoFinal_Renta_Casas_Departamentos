@@ -25,7 +25,7 @@ public class JFContratos extends javax.swing.JFrame {
         setTitle("--CONTRATOS--");
         setLocationRelativeTo(null);
 
-        if (cx.conectar("127.0.0.1", "3307", "renta_casas_departamentos", "root", "") == 1) {
+        if (cx.conectar("127.0.0.1", "3306", "renta_casas_departamentos", "root", "") == 1) {
             cargarCombos();
             cargarTabla("");
         } else {
