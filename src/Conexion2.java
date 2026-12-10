@@ -43,6 +43,10 @@ public class Conexion2 {
             return 0;
         }
     }
+
+    public int conectar(String servidor, String bd, String usuario, String clave) { //ARREGLO_
+        return conectar(servidor, "3306", bd, usuario, clave);
+    }
     //-------------------------------------------------------------------------------
 
     public int desconectar() {

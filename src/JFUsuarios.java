@@ -24,12 +24,12 @@ public class JFUsuarios extends javax.swing.JFrame {
         }
     }
 
-    private void cargarTabla(String filtro) {
-        String sql = "SELECT * FROM vw_usuarios WHERE nombre LIKE '%" + filtro + "%' OR usuario LIKE '%" + filtro + "%'";
+    private void cargarTabla(String palabrabuscada) { //Metodo Auxiliar
+        String sql = "SELECT * FROM vw_usuarios WHERE nombre LIKE '%" + palabrabuscada + "%' OR usuario LIKE '%" + palabrabuscada + "%'";
         cx.entablar(sql, tblUsuarios);
     }
 
-    private void limpiarCampos() {
+    private void limpiarCampos() {//Metodo Auxiliar
         txtID.setText("");
         txtNombre.setText("");
         txtApellidos.setText("");
