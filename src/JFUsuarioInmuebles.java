@@ -1,32 +1,148 @@
 
+import java.sql.*;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import javax.swing.ImageIcon;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-
 /**
  *
  * @author ultra
  */
 public class JFUsuarioInmuebles extends javax.swing.JFrame {
+
     private int idUsuario;
-     private ImageIcon cartel;
+    private ImageIcon cartel;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(JFUsuarioInmuebles.class.getName());
 
     /**
      * Creates new form JFUsuarioInmuebles
      */
-    
+    private Conexion2 cnx = new Conexion2();
+    private ArrayList<Integer> lista = new ArrayList<>();   // ids de inmuebles disponibles
+    private int pos = 0;                                    // cuál estamos viendo
+    private int idInquilino = -1;                           // se busca con el idUsuario
 
-   public JFUsuarioInmuebles(int idUsuario) {
-    this.idUsuario = idUsuario;
-    initComponents();
-    setLocationRelativeTo(this);
-    setSize(600, 450);
-    setResizable(false);//bloquear la ventana
-}
+    public JFUsuarioInmuebles(int idUsuario) {
+
+        this.idUsuario = idUsuario;
+        initComponents();
+        setResizable(false);//bloquear la ventana
+        setTitle("Ventana Inquilino");
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(650, 450);              // antes estaba 600x450 y cortaba los botones
+        setLocationRelativeTo(null);
+        setResizable(false);
+
+        if (cnx.conectar("localhost", "renta_casas_departamentos", "root", "") == 1) {
+            buscarInquilino();
+            cargarLista();
+        } else {
+            JOptionPane.showMessageDialog(this, "Sin conexion a la base de datos");
+        }
+
+    }
+    // Con el id del usuario que inició sesión, busca su id_inquilino
+
+    private void buscarInquilino() {
+        try {
+            PreparedStatement ps = cnx.con.prepareStatement("SELECT id_inquilino FROM inquilinos WHERE id_usuario=?");
+            ps.setInt(1, idUsuario);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                idInquilino = rs.getInt(1);
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        }
+    }
+
+// Guarda los ids de los inmuebles disponibles
+    private void cargarLista() {
+        lista.clear();
+        try {
+            Statement st = cnx.con.createStatement();
+            ResultSet rs = st.executeQuery("SELECT id_inmueble FROM inmuebles WHERE estado='Disponible'");
+            while (rs.next()) {
+                lista.add(rs.getInt(1));
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        }
+        pos = 0;
+        mostrar();
+    }
+
+// Muestra el inmueble de la posición "pos"
+    private void mostrar() {
+        if (lista.isEmpty()) {
+            LblDescripcion.setText("No hay inmuebles disponibles");
+            JTCartel.setIcon(null);
+            return;
+        }
+        try {
+            PreparedStatement ps = cnx.con.prepareStatement(
+                    "SELECT tipo_inmueble, direccion, ciudad, precio_renta, habitaciones, banos, descripcion, imagen "
+                    + "FROM inmuebles WHERE id_inmueble=?");
+            ps.setInt(1, lista.get(pos));
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                LblDescripcion.setText("<html>" + rs.getString("tipo_inmueble") + " en " + rs.getString("ciudad")
+                        + "<br>" + rs.getString("direccion")
+                        + "<br>Renta: $" + rs.getBigDecimal("precio_renta")
+                        + "<br>Habitaciones: " + rs.getInt("habitaciones") + "  Baños: " + rs.getInt("banos")
+                        + "<br>" + rs.getString("descripcion") + "</html>");
+
+                byte[] datos = rs.getBytes("imagen");
+                if (datos != null) {
+                    ImageIcon foto = new ImageIcon(datos);
+                    JTCartel.setIcon(new ImageIcon(cnx.escalarImagen(foto.getImage(), 250, 170)));
+                } else {
+                    JTCartel.setIcon(null);
+                }
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        }
+    }
+
+    private void anterior() {
+        if (pos > 0) {
+            pos--;
+            mostrar();
+        }
+    }
+
+    private void siguiente() {
+        if (pos < lista.size() - 1) {
+            pos++;
+            mostrar();
+        }
+    }
+
+    private void comprar() {
+        if (lista.isEmpty()) {
+            return;
+        }
+        if (idInquilino == -1) {
+            JOptionPane.showMessageDialog(this, "Tu usuario no es un inquilino, no puedes enviar solicitudes");
+            return;
+        }
+        try {
+            PreparedStatement ps = cnx.con.prepareStatement(
+                    "INSERT INTO solicitudes (id_inmueble, id_inquilino, fecha_solicitud, estado, comentarios) "
+                    + "VALUES (?, ?, CURDATE(), 'Pendiente', 'Solicitud desde la aplicacion')");
+            ps.setInt(1, lista.get(pos));
+            ps.setInt(2, idInquilino);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "¡Solicitud enviada!");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -41,7 +157,7 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
         BtnNueva1 = new javax.swing.JButton();
         BtnNueva2 = new javax.swing.JButton();
         BtnNueva3 = new javax.swing.JButton();
-        jLabel2 = new javax.swing.JLabel();
+        LblDescripcion = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -66,9 +182,11 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
         getContentPane().add(BtnNueva3);
         BtnNueva3.setBounds(332, 377, 100, 27);
 
-        jLabel2.setText("Descripcion de la propiedad:");
-        getContentPane().add(jLabel2);
-        jLabel2.setBounds(20, 70, 170, 30);
+        LblDescripcion.setBackground(new java.awt.Color(255, 255, 255));
+        LblDescripcion.setForeground(new java.awt.Color(255, 255, 255));
+        LblDescripcion.setText("Descripcion de la propiedad:");
+        getContentPane().add(LblDescripcion);
+        LblDescripcion.setBounds(20, 0, 170, 350);
 
         jPanel1.setBackground(new java.awt.Color(102, 102, 102));
 
@@ -102,15 +220,15 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void BtnNueva1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNueva1ActionPerformed
-        // TODO add your handling code here:
+       anterior();
     }//GEN-LAST:event_BtnNueva1ActionPerformed
 
     private void BtnNueva2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNueva2ActionPerformed
-        // TODO add your handling code here:
+        siguiente();
     }//GEN-LAST:event_BtnNueva2ActionPerformed
 
     private void BtnNueva3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNueva3ActionPerformed
-        // TODO add your handling code here:
+         comprar();
     }//GEN-LAST:event_BtnNueva3ActionPerformed
 
     /**
@@ -135,7 +253,7 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new JFUsuarioInmuebles(0).setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new JFUsuarioInmuebles(5).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -143,8 +261,8 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
     private javax.swing.JButton BtnNueva2;
     private javax.swing.JButton BtnNueva3;
     private javax.swing.JLabel JTCartel;
+    private javax.swing.JLabel LblDescripcion;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables

@@ -14,6 +14,7 @@ public class JFDuenos extends javax.swing.JFrame {
     /**
      * Creates new form JSDueños
      */
+    private int idUsuario;
     Conexion2 cnx;
     int idSeleccionado = -1;
 
@@ -32,6 +33,10 @@ public class JFDuenos extends javax.swing.JFrame {
             System.exit(0);
         }
     }
+    public JFDuenos(int idUsuario) {
+    this();                     // ejecuta el constructor de arriba (conecta y llena la tabla)
+    this.idUsuario = idUsuario; // guarda quién inició sesión
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

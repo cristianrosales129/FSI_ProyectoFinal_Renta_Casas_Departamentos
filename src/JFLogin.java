@@ -136,7 +136,7 @@ public class JFLogin extends javax.swing.JFrame {
                         new JFInmuebles().setVisible(true);
                         break;
                     case 2: // Dueño
-                        new JFDueno(idUsuario).setVisible(true);
+                        new JFDuenos(idUsuario).setVisible(true);
                         break;
                     case 3: // Inquilino
                          new JFUsuarioInmuebles(idUsuario).setVisible(true);
