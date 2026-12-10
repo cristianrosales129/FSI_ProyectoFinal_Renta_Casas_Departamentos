@@ -34,7 +34,7 @@ public class JInquilinos extends javax.swing.JFrame {
 
     private void cargarTabla(String filtro) {
         String sql = "SELECT i.id_inquilino, i.id_usuario, i.identificacion FROM vista_inquilinos_con_identificacion i INNER JOIN usuarios u ON i.id_usuario = u.id_usuario WHERE CONCAT(i.identificacion, ' ', u.nombre, ' ', u.apellidos, ' ', i.id_usuario) LIKE ?";
-        cx.entablar(sql, tbInquilinos, filtro);
+//        cx.entablar(sql, tbInquilinos, filtro);
     }
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {

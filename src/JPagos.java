@@ -34,7 +34,7 @@ public class JPagos extends javax.swing.JFrame {
 
     private void cargarTabla(String filtro) {
         String sql = "SELECT p.id_pago, p.id_contrato, p.fecha_pago, p.monto, p.metodo_pago, p.periodo, p.estado FROM vista_pagos_detalle p INNER JOIN contratos c ON p.id_contrato = c.id_contrato WHERE CONCAT(p.id_pago, ' ', p.periodo, ' ', p.estado, ' ', c.id_contrato) LIKE ?";
-        cx.entablar(sql, tbPagos, filtro);
+    //    cx.entablar(sql, tbPagos, filtro);
     }
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {

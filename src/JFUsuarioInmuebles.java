@@ -65,7 +65,7 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
         lista.clear();
         try {
             Statement st = cnx.con.createStatement();
-            ResultSet rs = st.executeQuery("SELECT id_inmueble FROM inmuebles WHERE estado='Disponible'");
+            ResultSet rs = st.executeQuery("SELECT id_inmueble FROM v_inmuebles_disponibles");
             while (rs.next()) {
                 lista.add(rs.getInt(1));
             }
@@ -86,7 +86,7 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
         try {
             PreparedStatement ps = cnx.con.prepareStatement(
                     "SELECT tipo_inmueble, direccion, ciudad, precio_renta, habitaciones, banos, descripcion, imagen "
-                    + "FROM inmuebles WHERE id_inmueble=?");
+                    + "FROM v_inmuebles_disponibles WHERE id_inmueble=?");
             ps.setInt(1, lista.get(pos));
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
@@ -139,6 +139,9 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
             ps.setInt(2, idInquilino);
             ps.executeUpdate();
             JOptionPane.showMessageDialog(this, "¡Solicitud enviada!");
+            JPagos pagos = new JPagos();
+            pagos.setVisible(true);
+            this.dispose(); // cierra la ventana actual
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
         }
@@ -220,7 +223,7 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void BtnNueva1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNueva1ActionPerformed
-       anterior();
+        anterior();
     }//GEN-LAST:event_BtnNueva1ActionPerformed
 
     private void BtnNueva2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNueva2ActionPerformed
@@ -228,7 +231,7 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
     }//GEN-LAST:event_BtnNueva2ActionPerformed
 
     private void BtnNueva3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNueva3ActionPerformed
-         comprar();
+        comprar();
     }//GEN-LAST:event_BtnNueva3ActionPerformed
 
     /**
@@ -236,13 +239,13 @@ public class JFUsuarioInmuebles extends javax.swing.JFrame {
      */
     public static void main(String args[]) {
         try {
-        com.formdev.flatlaf.FlatDarkLaf.setup();
-    } catch (Exception ex) {
-        logger.log(java.util.logging.Level.SEVERE, null, ex);
-    }
+            com.formdev.flatlaf.FlatDarkLaf.setup();
+        } catch (Exception ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
 
-    /* Create and display the form */
-    java.awt.EventQueue.invokeLater(() -> new JFUsuarioInmuebles(5).setVisible(true));
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new JFUsuarioInmuebles(5).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -31,7 +31,7 @@ public class JFInmuebles extends javax.swing.JFrame {
 
     private void cargarInmuebles() {
         DefaultTableModel m = new DefaultTableModel(new String[]{"Clave", "Título"}, 0);
-        try (Statement st = getCon().createStatement(); ResultSet rs = st.executeQuery("SELECT id_inmueble, direccion FROM inmuebles")) {
+        try (Statement st = getCon().createStatement(); ResultSet rs = st.executeQuery("SELECT id_inmueble, direccion FROM v_inmuebles_admin ORDER BY id_inmueble DESC")) {
             while (rs.next()) {
                 m.addRow(new Object[]{rs.getInt(1), rs.getString(2)});
             }
@@ -198,10 +198,10 @@ public class JFInmuebles extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void BtnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnRegistrarActionPerformed
-     if (TTitulo.getText().trim().isEmpty()) {
-    JOptionPane.showMessageDialog(this, "Escribe un título");
-    return;
-}
+        if (TTitulo.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Escribe un título");
+            return;
+        }
         try {
             // Convertimos la foto a bytes (si no eligió foto, queda null)
             byte[] foto = null;
@@ -211,12 +211,10 @@ public class JFInmuebles extends javax.swing.JFrame {
 
             if (TClave.getText().isEmpty()) {
                 // ---- INSERTAR ----
-                String sql = "INSERT INTO inmuebles (id_dueno, tipo_inmueble, direccion, ciudad, precio_renta, fecha_publicacion, imagen) "
-                        + "VALUES (1, 'Casa', ?, 'Guadalajara', 0, CURDATE(), ?)";
-                PreparedStatement ps = getCon().prepareStatement(sql);
-                ps.setString(1, TTitulo.getText());
-                ps.setBytes(2, foto);
-                ps.executeUpdate();
+                CallableStatement cs = getCon().prepareCall("{CALL sp_insertar_inmueble(?, ?)}");
+                cs.setString(1, TTitulo.getText());
+                cs.setBytes(2, foto);
+                cs.executeUpdate();
             } else {
                 // ---- ACTUALIZAR ----
                 PreparedStatement ps;
@@ -278,7 +276,7 @@ public class JFInmuebles extends javax.swing.JFrame {
 
     private void BtnNuevaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNuevaActionPerformed
         // TODO add your handling code here:
-    limpiar();
+        limpiar();
     }//GEN-LAST:event_BtnNuevaActionPerformed
 
     private void BtnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBorrarActionPerformed
@@ -304,13 +302,13 @@ public class JFInmuebles extends javax.swing.JFrame {
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         try {
-        com.formdev.flatlaf.FlatDarkLaf.setup();
-    } catch (Exception ex) {
-        logger.log(java.util.logging.Level.SEVERE, null, ex);
-    }
+            com.formdev.flatlaf.FlatDarkLaf.setup();
+        } catch (Exception ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
 
-    /* Create and display the form */
-    java.awt.EventQueue.invokeLater(() -> new JFInmuebles().setVisible(true));
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new JFInmuebles().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
