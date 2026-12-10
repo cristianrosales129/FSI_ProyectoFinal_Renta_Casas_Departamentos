@@ -1,3 +1,9 @@
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
@@ -10,12 +16,31 @@
 public class JFLogin extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(JFLogin.class.getName());
-
+    private Conexion2 cnx = new Conexion2();
     /**
      * Creates new form JFLogin
      */
     public JFLogin() {
         initComponents();
+        setSize(570,410);
+        setTitle("Login");
+        setLocationRelativeTo(this);
+        setResizable(false);//bloquear la ventana
+          int conectado = cnx.conectar(
+        "localhost",
+        "renta_casas_departamentos",
+        "root",
+        ""
+    );
+
+    if (conectado == 1) {
+        System.out.println("Conexión exitosa");
+    } else {
+        JOptionPane.showMessageDialog(
+            this,
+            "No se pudo conectar con la base de datos"
+        );
+    }
     }
 
     /**
@@ -27,21 +52,116 @@ public class JFLogin extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jTUsuario = new javax.swing.JTextField();
+        jTContraseña = new javax.swing.JTextField();
+        btnIniciar = new javax.swing.JButton();
+        btnCancelar = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setLayout(null);
+
+        jLabel1.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setText("Usuario:");
+        getContentPane().add(jLabel1);
+        jLabel1.setBounds(170, 110, 70, 20);
+
+        jLabel2.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel2.setText("Contraseña:");
+        getContentPane().add(jLabel2);
+        jLabel2.setBounds(160, 170, 70, 16);
+
+        jTUsuario.addActionListener(this::jTUsuarioActionPerformed);
+        getContentPane().add(jTUsuario);
+        jTUsuario.setBounds(260, 110, 110, 26);
+
+        jTContraseña.addActionListener(this::jTContraseñaActionPerformed);
+        getContentPane().add(jTContraseña);
+        jTContraseña.setBounds(260, 160, 110, 26);
+
+        btnIniciar.setText("Iniciar sesion");
+        btnIniciar.addActionListener(this::btnIniciarActionPerformed);
+        getContentPane().add(btnIniciar);
+        btnIniciar.setBounds(120, 240, 130, 50);
+
+        btnCancelar.setText("Cancelar");
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
+        getContentPane().add(btnCancelar);
+        btnCancelar.setBounds(290, 240, 140, 50);
+
+        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/C1Yrent.jpg"))); // NOI18N
+        jLabel3.setText("jLabel3");
+        getContentPane().add(jLabel3);
+        jLabel3.setBounds(0, 0, 580, 380);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jTUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTUsuarioActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTUsuarioActionPerformed
+
+    private void jTContraseñaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTContraseñaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jTContraseñaActionPerformed
+
+    private void btnIniciarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarActionPerformed
+        // TODO add your handling code here:
+       String usuario = jTUsuario.getText().trim();
+       String clave = jTContraseña.getText().trim();
+
+    if (usuario.isEmpty() || clave.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Escribe tu usuario y contraseña");
+        return;
+    }
+
+    String sql = "SELECT id_usuario, id_rol FROM usuarios "
+               + "WHERE usuario = ? AND contrasena = SHA2(?, 256) AND estado = 'Activo'";
+
+    try (PreparedStatement ps = cnx.con.prepareStatement(sql)) {
+        ps.setString(1, usuario);
+        ps.setString(2, clave);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                int idUsuario = rs.getInt("id_usuario");
+                int idRol = rs.getInt("id_rol");
+
+                switch (idRol) {
+                    case 1: // Administrador
+                        new JFInmuebles().setVisible(true);
+                        break;
+                    case 2: // Dueño
+                        new JFDueno(idUsuario).setVisible(true);
+                        break;
+                    case 3: // Inquilino
+                         new JFUsuarioInmuebles(idUsuario).setVisible(true);
+                        break;
+                    default:
+                        JOptionPane.showMessageDialog(this, "Rol no reconocido");
+                        return;
+                }
+                this.dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos");
+                jTContraseña.setText("");
+            }
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+        JOptionPane.showMessageDialog(this, "Error al consultar: " + e.getMessage());
+    }
+
+    }//GEN-LAST:event_btnIniciarActionPerformed
+
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        // TODO add your handling code here:
+        System.exit(0);
+    }//GEN-LAST:event_btnCancelarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -69,5 +189,12 @@ public class JFLogin extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancelar;
+    private javax.swing.JButton btnIniciar;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JTextField jTContraseña;
+    private javax.swing.JTextField jTUsuario;
     // End of variables declaration//GEN-END:variables
 }

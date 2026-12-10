@@ -36,7 +36,7 @@ public class Conexion2 {
         try {
             String url = "jdbc:mysql://" + servidor + ":3306/" + base + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
             Class.forName("com.mysql.jdbc.Driver").newInstance();
-            //Class.forName("com.mysql.cj.jdbc.Driver").newInstance();
+           // Class.forName("com.mysql.cj.jdbc.Driver").newInstance();
             con = DriverManager.getConnection(url, usuario, clave);
             return 1;
         } catch (Exception e) {

@@ -2,20 +2,75 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
+import java.nio.file.Files;
+import java.sql.*;
+import javax.swing.JOptionPane;
+import java.io.File;
+import javax.swing.ImageIcon;
+import javax.swing.JFileChooser;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author ultra
  */
 public class JFInmuebles extends javax.swing.JFrame {
-    
+
+    private Conexion2 cnx = new Conexion2();
+    private ImageIcon cartel;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(JFInmuebles.class.getName());
+    private Connection con;
+    private File archivoImagen = null;
+
+    private Connection getCon() throws SQLException {
+        if (con == null || con.isClosed()) {
+            con = DriverManager.getConnection("jdbc:mysql://localhost:3306/renta_casas_departamentos", "root", "");
+        }
+        return con;
+    }
+
+    private void cargarInmuebles() {
+        DefaultTableModel m = new DefaultTableModel(new String[]{"Clave", "Título"}, 0);
+        try (Statement st = getCon().createStatement(); ResultSet rs = st.executeQuery("SELECT id_inmueble, direccion FROM inmuebles")) {
+            while (rs.next()) {
+                m.addRow(new Object[]{rs.getInt(1), rs.getString(2)});
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+        TConsultas.setModel(m);
+    }
+
+    private void limpiar() {
+        TClave.setText("");
+        TTitulo.setText("");
+        JTCartel.setIcon(null);
+        archivoImagen = null;
+    }
 
     /**
      * Creates new form JFInmuebles
      */
     public JFInmuebles() {
-        initComponents();
+        initComponents();   // SIEMPRE primero
+        setTitle("Ventana Administrador");
+        TClave.setText("");
+        TTitulo.setText("");
+        cartel = null;
+        JTCartel.setIcon(null);
+        setResizable(false);//bloquear la ventana
+
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(700, 520);
+        setLocationRelativeTo(null);
+        TConsultas.setRowHeight(25);
+
+        if (cnx.conectar("localhost", "renta_casas_departamentos", "root", "") == 1) {
+            cargarInmuebles();
+        } else {
+            System.out.println("No se pudo conectar a la BD");
+            System.exit(0);
+        }
     }
 
     /**
@@ -27,21 +82,221 @@ public class JFInmuebles extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        BtnNueva = new javax.swing.JButton();
+        BtnBorrar = new javax.swing.JButton();
+        BtnRegistrar = new javax.swing.JButton();
+        JTCartel = new javax.swing.JLabel();
+        TClave = new javax.swing.JTextField();
+        TTitulo = new javax.swing.JTextField();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        TConsultas = new javax.swing.JTable();
+        BtnAbrirCartel = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setLayout(null);
+
+        BtnNueva.setText("Nueva");
+        BtnNueva.addActionListener(this::BtnNuevaActionPerformed);
+        getContentPane().add(BtnNueva);
+        BtnNueva.setBounds(0, 140, 100, 27);
+
+        BtnBorrar.setText("Borrar");
+        BtnBorrar.addActionListener(this::BtnBorrarActionPerformed);
+        getContentPane().add(BtnBorrar);
+        BtnBorrar.setBounds(190, 140, 90, 27);
+
+        BtnRegistrar.setText("Registrar");
+        BtnRegistrar.addActionListener(this::BtnRegistrarActionPerformed);
+        getContentPane().add(BtnRegistrar);
+        BtnRegistrar.setBounds(100, 140, 90, 27);
+        getContentPane().add(JTCartel);
+        JTCartel.setBounds(30, 180, 190, 260);
+        getContentPane().add(TClave);
+        TClave.setBounds(120, 70, 100, 26);
+        getContentPane().add(TTitulo);
+        TTitulo.setBounds(120, 100, 100, 26);
+
+        jLabel5.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel5.setText("Titulo:");
+        getContentPane().add(jLabel5);
+        jLabel5.setBounds(50, 110, 60, 16);
+
+        jLabel4.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel4.setText("Clave:");
+        getContentPane().add(jLabel4);
+        jLabel4.setBounds(50, 70, 50, 16);
+
+        jLabel1.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setText("Registro Inmuebles:");
+        getContentPane().add(jLabel1);
+        jLabel1.setBounds(420, 20, 250, 40);
+
+        TConsultas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        TConsultas.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                TConsultasMousePressed(evt);
+            }
+        });
+        jScrollPane1.setViewportView(TConsultas);
+
+        getContentPane().add(jScrollPane1);
+        jScrollPane1.setBounds(300, 80, 375, 275);
+
+        BtnAbrirCartel.setText("Abrir Cartel");
+        BtnAbrirCartel.addActionListener(this::BtnAbrirCartelActionPerformed);
+        getContentPane().add(BtnAbrirCartel);
+        BtnAbrirCartel.setBounds(59, 451, 110, 27);
+
+        jPanel1.setBackground(new java.awt.Color(102, 102, 102));
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(153, 0, 0));
+        jLabel3.setText("Administrador");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 208, Short.MAX_VALUE))
         );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 50, Short.MAX_VALUE)
         );
+
+        getContentPane().add(jPanel1);
+        jPanel1.setBounds(0, 0, 370, 50);
+
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/C1Yrent.jpg"))); // NOI18N
+        jLabel2.setText("jLabel2");
+        getContentPane().add(jLabel2);
+        jLabel2.setBounds(-10, 0, 810, 560);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void BtnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnRegistrarActionPerformed
+     if (TTitulo.getText().trim().isEmpty()) {
+    JOptionPane.showMessageDialog(this, "Escribe un título");
+    return;
+}
+        try {
+            // Convertimos la foto a bytes (si no eligió foto, queda null)
+            byte[] foto = null;
+            if (archivoImagen != null) {
+                foto = Files.readAllBytes(archivoImagen.toPath());
+            }
+
+            if (TClave.getText().isEmpty()) {
+                // ---- INSERTAR ----
+                String sql = "INSERT INTO inmuebles (id_dueno, tipo_inmueble, direccion, ciudad, precio_renta, fecha_publicacion, imagen) "
+                        + "VALUES (1, 'Casa', ?, 'Guadalajara', 0, CURDATE(), ?)";
+                PreparedStatement ps = getCon().prepareStatement(sql);
+                ps.setString(1, TTitulo.getText());
+                ps.setBytes(2, foto);
+                ps.executeUpdate();
+            } else {
+                // ---- ACTUALIZAR ----
+                PreparedStatement ps;
+                if (foto != null) {
+                    ps = getCon().prepareStatement("UPDATE inmuebles SET direccion=?, imagen=? WHERE id_inmueble=?");
+                    ps.setString(1, TTitulo.getText());
+                    ps.setBytes(2, foto);
+                    ps.setInt(3, Integer.parseInt(TClave.getText()));
+                } else {
+                    ps = getCon().prepareStatement("UPDATE inmuebles SET direccion=? WHERE id_inmueble=?");
+                    ps.setString(1, TTitulo.getText());
+                    ps.setInt(2, Integer.parseInt(TClave.getText()));
+                }
+                ps.executeUpdate();
+            }
+
+            cargarInmuebles();   // refresca la tabla
+            limpiar();           // limpia los campos
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_BtnRegistrarActionPerformed
+
+    private void TConsultasMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TConsultasMousePressed
+        int fila = TConsultas.getSelectedRow();
+        if (fila < 0) {
+            return;
+        }
+
+// Pasamos los datos de la fila a las cajas de texto
+        TClave.setText(TConsultas.getValueAt(fila, 0).toString());
+        TTitulo.setText(TConsultas.getValueAt(fila, 1).toString());
+
+// Buscamos la foto de ese inmueble en la BD
+        archivoImagen = null;
+        JTCartel.setIcon(null);
+        try {
+            PreparedStatement ps = getCon().prepareStatement("SELECT imagen FROM inmuebles WHERE id_inmueble=?");
+            ps.setInt(1, Integer.parseInt(TClave.getText()));
+            ResultSet rs = ps.executeQuery();
+            if (rs.next() && rs.getBytes(1) != null) {
+                ImageIcon foto = new ImageIcon(rs.getBytes(1));
+                JTCartel.setIcon(new ImageIcon(cnx.escalarImagen(foto.getImage(), 194, 235)));
+            }
+        } catch (SQLException ex) {
+            // si falla, simplemente no muestra foto
+        }
+    }//GEN-LAST:event_TConsultasMousePressed
+
+    private void BtnAbrirCartelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnAbrirCartelActionPerformed
+        JFileChooser fc = new JFileChooser(System.getProperty("user.dir"));
+        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            archivoImagen = fc.getSelectedFile();   // <-- esta línea es la importante
+            ImageIcon foto = new ImageIcon(archivoImagen.getAbsolutePath());
+            JTCartel.setIcon(new ImageIcon(cnx.escalarImagen(foto.getImage(), 194, 235)));
+        }
+    }//GEN-LAST:event_BtnAbrirCartelActionPerformed
+
+    private void BtnNuevaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnNuevaActionPerformed
+        // TODO add your handling code here:
+    limpiar();
+    }//GEN-LAST:event_BtnNuevaActionPerformed
+
+    private void BtnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBorrarActionPerformed
+        // TODO add your handling code here:
+        if (TClave.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Primero selecciona un inmueble de la tabla");
+            return;
+        }
+        try {
+            PreparedStatement ps = getCon().prepareStatement("DELETE FROM inmuebles WHERE id_inmueble=?");
+            ps.setInt(1, Integer.parseInt(TClave.getText()));
+            ps.executeUpdate();
+            cargarInmuebles();
+            limpiar();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "No se puede eliminar, tiene contratos.");
+        }
+    }//GEN-LAST:event_BtnBorrarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -69,5 +324,20 @@ public class JFInmuebles extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BtnAbrirCartel;
+    private javax.swing.JButton BtnBorrar;
+    private javax.swing.JButton BtnNueva;
+    private javax.swing.JButton BtnRegistrar;
+    private javax.swing.JLabel JTCartel;
+    private javax.swing.JTextField TClave;
+    private javax.swing.JTable TConsultas;
+    private javax.swing.JTextField TTitulo;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
     // End of variables declaration//GEN-END:variables
 }
