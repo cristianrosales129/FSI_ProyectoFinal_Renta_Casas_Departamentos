@@ -21,6 +21,8 @@ public class JFDuenos extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(this);
         getContentPane().setBackground(new java.awt.Color(30, 32, 36));
+        
+        TDuenos.setDefaultEditor(Object.class, null);
 
         cnx = new Conexion2();
 
@@ -286,7 +288,7 @@ public class JFDuenos extends javax.swing.JFrame {
         int confirm = javax.swing.JOptionPane.showConfirmDialog(this, "¿Eliminar este dueño?", "Confirmar", javax.swing.JOptionPane.YES_NO_OPTION);
         if (confirm == javax.swing.JOptionPane.YES_OPTION) {
             try {
-                java.sql.CallableStatement cs = cnx.con.prepareCall("{CALL sp_eliminar_dueno(?)}");
+                java.sql.CallableStatement cs = cnx.con.prepareCall("DELETE FROM duenos WHERE id_dueno = ?");
                 cs.setInt(1, idSeleccionado);
 
                 if (cs.executeUpdate() > 0) {

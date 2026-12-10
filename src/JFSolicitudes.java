@@ -22,6 +22,8 @@ public class JFSolicitudes extends javax.swing.JFrame {
         setLocationRelativeTo(this);
         getContentPane().setBackground(new java.awt.Color(30, 32, 36));
         DCFechaSolicitud.setDate(new java.util.Date());
+        
+        TSolicitudes.setDefaultEditor(Object.class, null);
 
         cnx = new Conexion2();
 
@@ -390,7 +392,7 @@ public class JFSolicitudes extends javax.swing.JFrame {
         int confirm = javax.swing.JOptionPane.showConfirmDialog(this, "¿Eliminar esta solicitud?", "Confirmar", javax.swing.JOptionPane.YES_NO_OPTION);
         if (confirm == javax.swing.JOptionPane.YES_OPTION) {
             try {
-                java.sql.CallableStatement cs = cnx.con.prepareCall("{CALL sp_eliminar_solicitud(?)}");
+                java.sql.CallableStatement cs = cnx.con.prepareCall("DELETE FROM solicitudes WHERE id_solicitud = ?");
                 cs.setInt(1, idSeleccionado);
 
                 if (cs.executeUpdate() > 0) {
